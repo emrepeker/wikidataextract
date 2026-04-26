@@ -17,8 +17,9 @@ def create_tables() -> None:
     CREATE TABLE IF NOT EXISTS sentences (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         url TEXT NOT NULL,
-        sentence TEXT NOT NULL,
+        sentence TEXT NOT NULL UNIQUE,
         sentence_order INTEGER NOT NULL,
+        label TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     """)
@@ -37,7 +38,7 @@ def insert_sentences(url: str, sentences: List[str]) -> None:
     ]
 
     cursor.executemany("""
-    INSERT INTO sentences (url, sentence, sentence_order)
+    INSERT OR IGNORE INTO sentences (url, sentence, sentence_order)
     VALUES (?, ?, ?)
     """, rows)
 
@@ -54,3 +55,30 @@ def get_sentence_count() -> int:
 
     conn.close()
     return count
+
+
+def get_url_count() -> int:
+    conn = create_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT COUNT(DISTINCT url) FROM sentences")
+    count = cursor.fetchone()[0]
+
+    conn.close()
+    return count
+
+
+def get_sentence_count_by_url() -> list:
+    conn = create_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+    SELECT url, COUNT(*) 
+    FROM sentences
+    GROUP BY url
+    ORDER BY COUNT(*) DESC
+    """)
+
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
