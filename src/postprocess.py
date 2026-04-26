@@ -3,107 +3,83 @@ from typing import List
 
 
 STOP_SECTIONS = [
-    "Ayrıca bakınız",
     "Kaynakça",
+    "Kaynaklar",
+    "Ayrıca bakınız",
     "Dış bağlantılar",
-    "Notlar",
-    "Galeri",
-    "Bibliyografya",
     "Dipnotlar",
+    "Notlar",
     "Referanslar",
+    "Bibliyografya",
+    "Konuyla ilgili yayınlar",
+    "İlgili maddeler",
 ]
 
 
 def remove_after_stop_sections(text: str) -> str:
-    pattern = r"(?i)\b(" + "|".join(map(re.escape, STOP_SECTIONS)) + r")\b"
-    match = re.search(pattern, text)
+    """
+    Wikipedia tarzı sayfalarda Kaynakça, Dış bağlantılar gibi
+    dataset için gereksiz bölümlerden sonrasını keser.
+    """
+    if not text:
+        return text
 
-    if match:
-        return text[:match.start()].strip()
+    cut_positions = []
 
-    return text.strip()
+    for section in STOP_SECTIONS:
+        pattern = rf"\n\s*{re.escape(section)}\s*\n"
+        match = re.search(pattern, text, flags=re.IGNORECASE)
 
+        if match:
+            cut_positions.append(match.start())
 
-def remove_repeated_heading(sentence: str) -> str:
-    sentence = sentence.strip()
+    if cut_positions:
+        return text[:min(cut_positions)]
 
-    sentence = re.sub(
-        r"^(.{3,60}?)\s+\1(?=\s|[,.;:])",
-        r"\1",
-        sentence,
-        flags=re.IGNORECASE
-    )
-
-    return sentence.strip()
+    return text
 
 
 def clean_sentence(sentence: str) -> str:
     sentence = sentence.strip()
 
-    sentence = re.sub(r"\[\d+\]", "", sentence)
-    sentence = re.sub(r"\[\s*\|\s*kaynağı\s*\]", " ", sentence, flags=re.IGNORECASE)
-
-    sentence = sentence.replace("[ kaynağı ]", " ")
-    sentence = sentence.replace("[kaynağı]", " ")
-    sentence = sentence.replace("kaynağı ]", " ")
-
-    sentence = sentence.replace("değiştir", " ")
-
-    sentence = re.sub(r"^\(\s*", "", sentence)
-    sentence = re.sub(r"\s*\)\s*", " ", sentence)
-
+    # Fazla boşlukları temizle
     sentence = re.sub(r"\s+", " ", sentence)
 
-    sentence = remove_repeated_heading(sentence)
+    # Wikipedia referans kalıntıları: [1], [23], [a]
+    sentence = re.sub(r"\[[0-9a-zA-Z]+\]", "", sentence)
 
-    return sentence.strip()
+    # Bozuk boşluk/noktalama
+    sentence = sentence.replace(" ,", ",")
+    sentence = sentence.replace(" .", ".")
+    sentence = sentence.replace(" ;", ";")
+    sentence = sentence.replace(" :", ":")
+    sentence = sentence.replace("( ", "(")
+    sentence = sentence.replace(" )", ")")
 
+    # Tekrar boşluk temizliği
+    sentence = re.sub(r"\s+", " ", sentence).strip()
 
-def fix_broken_parentheses(sentences: List[str]) -> List[str]:
-    fixed = []
-    skip_next = False
-
-    for i in range(len(sentences)):
-        if skip_next:
-            skip_next = False
-            continue
-
-        original = sentences[i].strip()
-        s = clean_sentence(original)
-
-        if original.startswith("(") and i + 1 < len(sentences):
-            next_s = clean_sentence(sentences[i + 1])
-            s = s + " " + next_s
-            skip_next = True
-
-        fixed.append(s)
-
-    return fixed
+    return sentence
 
 
 def postprocess_sentences(sentences: List[str]) -> List[str]:
-    sentences = fix_broken_parentheses(sentences)
+    cleaned_sentences = []
 
-    cleaned = []
+    seen = set()
 
-    i = 0
-    while i < len(sentences):
-        s = clean_sentence(sentences[i])
+    for sentence in sentences:
+        cleaned = clean_sentence(sentence)
 
-        if not s:
-            i += 1
+        if not cleaned:
             continue
 
-        if len(s.split()) < 3:
-            i += 1
+        # Aynı run içinde duplicate engeli
+        normalized = cleaned.lower()
+
+        if normalized in seen:
             continue
 
-        if re.search(r"\b(I|II|III|IV|V|VI|VII|VIII|IX|X)\.$", s):
-            if i + 1 < len(sentences):
-                s = s + " " + clean_sentence(sentences[i + 1])
-                i += 1
+        seen.add(normalized)
+        cleaned_sentences.append(cleaned)
 
-        cleaned.append(s)
-        i += 1
-
-    return cleaned
+    return cleaned_sentences
