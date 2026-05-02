@@ -1,25 +1,30 @@
 import sqlite3
-from typing import List
+from pathlib import Path
+
+DB_PATH = "data/sentences_extended.db"
 
 
-DB_PATH = "data/sentences.db"
+def init_db():
+    Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
 
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
 
-def create_connection(db_path: str = DB_PATH):
-    return sqlite3.connect(db_path)
-
-
-def create_tables() -> None:
-    conn = create_connection()
-    cursor = conn.cursor()
-
-    cursor.execute("""
+    cur.execute("""
     CREATE TABLE IF NOT EXISTS sentences (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        url TEXT NOT NULL,
         sentence TEXT NOT NULL UNIQUE,
-        sentence_order INTEGER NOT NULL,
-        label TEXT,
+        source_url TEXT,
+        source_type TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS sources (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        url TEXT NOT NULL UNIQUE,
+        status TEXT DEFAULT 'pending',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     """)
@@ -28,57 +33,26 @@ def create_tables() -> None:
     conn.close()
 
 
-def insert_sentences(url: str, sentences: List[str]) -> None:
-    conn = create_connection()
-    cursor = conn.cursor()
+def insert_sentence(sentence: str, source_url: str = None, source_type: str = None):
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
 
-    rows = [
-        (url, sentence, index)
-        for index, sentence in enumerate(sentences, 1)
-    ]
-
-    cursor.executemany("""
-    INSERT OR IGNORE INTO sentences (url, sentence, sentence_order)
-    VALUES (?, ?, ?)
-    """, rows)
-
-    conn.commit()
-    conn.close()
+    try:
+        cur.execute("""
+        INSERT OR IGNORE INTO sentences(sentence, source_url, source_type)
+        VALUES (?, ?, ?)
+        """, (sentence, source_url, source_type))
+        conn.commit()
+    finally:
+        conn.close()
 
 
-def get_sentence_count() -> int:
-    conn = create_connection()
-    cursor = conn.cursor()
+def get_sentence_count():
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
 
-    cursor.execute("SELECT COUNT(*) FROM sentences")
-    count = cursor.fetchone()[0]
+    cur.execute("SELECT COUNT(*) FROM sentences")
+    count = cur.fetchone()[0]
 
     conn.close()
     return count
-
-
-def get_url_count() -> int:
-    conn = create_connection()
-    cursor = conn.cursor()
-
-    cursor.execute("SELECT COUNT(DISTINCT url) FROM sentences")
-    count = cursor.fetchone()[0]
-
-    conn.close()
-    return count
-
-
-def get_sentence_count_by_url() -> list:
-    conn = create_connection()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-    SELECT url, COUNT(*) 
-    FROM sentences
-    GROUP BY url
-    ORDER BY COUNT(*) DESC
-    """)
-
-    rows = cursor.fetchall()
-    conn.close()
-    return rows

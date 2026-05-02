@@ -5,3 +5,41 @@ url_list = ["https://tr.wikipedia.org/wiki/Anzak_G%C3%BCn%C3%BC",
             "https://www.havadis.com/dunya/disisleri-bakani-fidan-israilin-sabotajlarina-karsi-uyardi/18488"
             
             ]
+urls = [
+    # Teknoloji / Bilim
+    "https://tr.wikipedia.org/wiki/Yapay_zeka",
+    "https://tr.wikipedia.org/wiki/Makine_%C3%B6%C4%9Frenmesi",
+    "https://tr.wikipedia.org/wiki/Derin_%C3%B6%C4%9Frenme",
+    "https://tr.wikipedia.org/wiki/Veri_bilimi",
+    "https://tr.wikipedia.org/wiki/B%C3%BCy%C3%BCk_veri",
+    "https://tr.wikipedia.org/wiki/Algoritma",
+    "https://tr.wikipedia.org/wiki/Bilgisayar",
+
+    # Fizik / Matematik
+    "https://tr.wikipedia.org/wiki/Fizik",
+    "https://tr.wikipedia.org/wiki/Kuantum_mekani%C4%9Fi",
+    "https://tr.wikipedia.org/wiki/G%C3%B6relilik_teorisi",
+    "https://tr.wikipedia.org/wiki/Matematik",
+    "https://tr.wikipedia.org/wiki/T%C3%BCrev",
+    "https://tr.wikipedia.org/wiki/%C4%B0ntegral",
+
+    # Biyoloji / Sağlık
+    "https://tr.wikipedia.org/wiki/Biyoloji",
+    "https://tr.wikipedia.org/wiki/H%C3%BCcre",
+    "https://tr.wikipedia.org/wiki/DNA",
+    "https://tr.wikipedia.org/wiki/Evrim",
+    "https://tr.wikipedia.org/wiki/%C4%B0nsan_v%C3%BCcudu",
+
+    # Tarih / Sosyal
+    "https://tr.wikipedia.org/wiki/Tarih",
+    "https://tr.wikipedia.org/wiki/Osmanl%C4%B1_%C4%B0mparatorlu%C4%9Fu",
+    "https://tr.wikipedia.org/wiki/%C4%B0stanbul",
+    "https://tr.wikipedia.org/wiki/T%C3%BCrkiye",
+    "https://tr.wikipedia.org/wiki/K%C3%BClt%C3%BCr",
+
+    # Ekonomi / Genel
+    "https://tr.wikipedia.org/wiki/Ekonomi",
+    "https://tr.wikipedia.org/wiki/Kapitalizm",
+    "https://tr.wikipedia.org/wiki/Enflasyon",
+    "https://tr.wikipedia.org/wiki/Para"
+]

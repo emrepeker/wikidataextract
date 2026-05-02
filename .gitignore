@@ -1,38 +1,50 @@
-# 🔴 Virtual environment
+# Virtual environments
 venv/
 .venv/
 env/
 
-# 🔴 Python cache
+# Python cache
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 
-# 🔴 Ortam değişkenleri (API key vs)
+# Environment variables / secrets
 .env
+.env.*
 
-# 🔴 IDE dosyaları
+# IDE files
 .vscode/
 .idea/
 
-# 🔴 Log & geçici dosyalar
+# Logs and temporary files
 *.log
+*.tmp
+*.temp
 
-# 🔴 Build dosyaları
+# Build artifacts
 dist/
 build/
 *.egg-info/
 
-# 🔴 Notebook cache
+# Notebook cache
 .ipynb_checkpoints
 
-# 🔴 Test / cache
+# Test / type-check cache
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# 🔴 Database (eğer local tutuyorsan)
+# Local databases
+*.db
+*.sqlite
 *.sqlite3
+*.db-journal
+*.sqlite-journal
 
-# 🔴 Büyük modeller / dataset
+# Generated datasets and model artifacts
 *.bin
 *.pt
 *.model

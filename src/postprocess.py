@@ -3,14 +3,19 @@ from typing import List
 
 
 STOP_SECTIONS = [
-    "Kaynakça",
+    "Kaynakca",
     "Kaynaklar",
-    "Ayrıca bakınız",
-    "Dış bağlantılar",
+    "Ayrica bakiniz",
+    "Dis baglantilar",
     "Dipnotlar",
     "Notlar",
     "Referanslar",
     "Bibliyografya",
+    "Konuyla ilgili yayinlar",
+    "Ilgili maddeler",
+    "Kaynakça",
+    "Ayrıca bakınız",
+    "Dış bağlantılar",
     "Konuyla ilgili yayınlar",
     "İlgili maddeler",
 ]
@@ -18,8 +23,8 @@ STOP_SECTIONS = [
 
 def remove_after_stop_sections(text: str) -> str:
     """
-    Wikipedia tarzı sayfalarda Kaynakça, Dış bağlantılar gibi
-    dataset için gereksiz bölümlerden sonrasını keser.
+    Wikipedia tarzi sayfalarda Kaynakca, Dis baglantilar gibi
+    dataset icin gereksiz bolumlerden sonrasini keser.
     """
     if not text:
         return text
@@ -42,13 +47,10 @@ def remove_after_stop_sections(text: str) -> str:
 def clean_sentence(sentence: str) -> str:
     sentence = sentence.strip()
 
-    # Fazla boşlukları temizle
+    sentence = re.sub(r"\s+", " ", sentence)
+    sentence = re.sub(r"\[[0-9a-zA-Z]+\]", "", sentence)
     sentence = re.sub(r"\s+", " ", sentence)
 
-    # Wikipedia referans kalıntıları: [1], [23], [a]
-    sentence = re.sub(r"\[[0-9a-zA-Z]+\]", "", sentence)
-
-    # Bozuk boşluk/noktalama
     sentence = sentence.replace(" ,", ",")
     sentence = sentence.replace(" .", ".")
     sentence = sentence.replace(" ;", ";")
@@ -56,15 +58,11 @@ def clean_sentence(sentence: str) -> str:
     sentence = sentence.replace("( ", "(")
     sentence = sentence.replace(" )", ")")
 
-    # Tekrar boşluk temizliği
-    sentence = re.sub(r"\s+", " ", sentence).strip()
-
-    return sentence
+    return re.sub(r"\s+", " ", sentence).strip()
 
 
 def postprocess_sentences(sentences: List[str]) -> List[str]:
     cleaned_sentences = []
-
     seen = set()
 
     for sentence in sentences:
@@ -73,7 +71,6 @@ def postprocess_sentences(sentences: List[str]) -> List[str]:
         if not cleaned:
             continue
 
-        # Aynı run içinde duplicate engeli
         normalized = cleaned.lower()
 
         if normalized in seen:
